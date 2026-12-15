@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>智账中枢 · 财务核算与预警演示智能体</title>
+<link rel="stylesheet" href="styles.css?v=2">
+</head>
+<body>
+
+<header class="appbar">
+  <div class="brand">
+    <div class="logo">¥</div>
+    <div class="brand-text">
+      <h1>智账中枢 <span class="tag-demo">DEMO</span></h1>
+      <p>发票 / 原始凭证 → 自动做账 → 报表 → 预算与坏账预警 → 管理建议</p>
+    </div>
+  </div>
+  <div class="appbar-right">
+    <div class="pill"><span class="pill-k">账套</span>示例科技有限公司</div>
+    <div class="pill"><span class="pill-k">期间</span>2026 年 12 月</div>
+    <div class="pill engine"><span class="dot-live"></span>引擎在线</div>
+    <button class="btn ghost" id="historyBtn">历史存档</button>
+    <button class="btn ghost" id="budgetBtn">预算设置</button>
+    <button class="btn ghost" id="resetBtn">重置演示</button>
+  </div>
+</header>
+
+<section class="pipeline-wrap">
+  <div class="pipeline" id="pipeline"></div>
+</section>
+
+<main class="grid">
+  <section class="panel inbox-panel">
+    <div class="panel-head">
+      <div>
+        <h2>凭证收件箱 <span class="count" id="inboxCount">0</span></h2>
+        <p class="panel-sub">发票 · 银行回单 · 工资表 · 折旧凭证，点击卡片查看解析明细</p>
+      </div>
+      <div class="head-actions">
+        <button class="btn" id="invoiceBtn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 8V5a1 1 0 011-1h3M20 8V5a1 1 0 00-1-1h-3M4 16v3a1 1 0 001 1h3M20 16v3a1 1 0 01-1 1h-3M7 12h10"/></svg>
+          上传发票
+        </button>
+        <button class="btn primary" id="runBtn">一键智能入账</button>
+      </div>
+    </div>
+    <div class="inbox" id="inbox"></div>
+  </section>
+
+  <section class="panel work-panel">
+    <div class="tabs" id="tabs">
+      <button class="tab active" data-tab="ledger">分录账簿</button>
+      <button class="tab" data-tab="review">票据复核</button>
+      <button class="tab" data-tab="reports">财务报表</button>
+      <button class="tab" data-tab="alerts">预警中心<span class="badge hidden" id="alertBadge">0</span></button>
+      <button class="tab" data-tab="advice">管理建议</button>
+      <div class="tab-status" id="balanceChip">等待入账</div>
+    </div>
+    <div class="tab-body">
+      <div class="tab-pane active" id="pane-ledger"></div>
+      <div class="tab-pane" id="pane-review"></div>
+      <div class="tab-pane" id="pane-reports"></div>
+      <div class="tab-pane" id="pane-alerts"></div>
+      <div class="tab-pane" id="pane-advice"></div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">演示环境 · 主体与金额均为虚构 · 会计处理按企业会计准则简化模拟 · 非真实财务建议</footer>
+
+<button class="fab" id="fab"><span class="fab-dot"></span>问财务顾问</button>
+
+<div class="drawer hidden" id="drawer">
+  <div class="drawer-head">
+    <div>
+      <h3>财务顾问 <span class="ai-chip" id="chatEngineChip">DeepSeek</span></h3>
+      <p id="chatSub">由 DeepSeek 基于本期账簿作答</p>
+    </div>
+    <button class="icon-btn" id="drawerClose" aria-label="关闭">✕</button>
+  </div>
+  <div class="chat" id="chat"></div>
+  <div class="chat-chips" id="chatChips"></div>
+  <form class="chat-form" id="chatForm">
+    <input id="chatInput" type="text" placeholder="例如：本月为什么亏损？" autocomplete="off">
+    <button class="btn primary sm" type="submit">发送</button>
+  </form>
+</div>
+
+<div class="modal-layer hidden" id="invoiceModal">
+  <div class="modal invoice-modal" role="dialog" aria-modal="true" aria-label="发票识别台">
+    <div class="modal-head">
+      <div>
+        <h3>发票识别台 <span class="ai-chip">OCR · 在线识别</span></h3>
+        <p>上传真实发票，自动解码票面二维码并 OCR 提取字段，核对后生成记账凭证</p>
+      </div>
+      <button class="icon-btn light" data-close="invoiceModal" aria-label="关闭">✕</button>
+    </div>
+    <div class="invoice-body" id="invoiceBody"></div>
+  </div>
+</div>
+
+<div class="modal-layer hidden" id="budgetModal">
+  <div class="modal budget-modal" role="dialog" aria-modal="true" aria-label="预算配置">
+    <div class="modal-head">
+      <div>
+        <h3>预算配置 · 管理后台</h3>
+        <p>设置各部门月度预算，保存后立即进入预警引擎</p>
+      </div>
+      <button class="icon-btn light" data-close="budgetModal" aria-label="关闭">✕</button>
+    </div>
+    <div class="budget-body" id="budgetBody"></div>
+  </div>
+</div>
+
+<div class="modal-layer hidden" id="voucherModal">
+  <div class="modal voucher-modal" role="dialog" aria-modal="true" aria-label="凭证详情">
+    <div class="modal-head">
+      <div class="voucher-head-left">
+        <button class="icon-btn light back-btn" id="voucherBack" aria-label="返回凭证收件箱">←</button>
+        <div>
+          <h3 id="voucherDTitle">凭证详情</h3>
+          <p>原始发票 / 原始凭证 · 记账凭证（借贷分录）</p>
+        </div>
+      </div>
+      <button class="icon-btn light" data-close="voucherModal" aria-label="关闭">✕</button>
+    </div>
+    <div class="voucher-body" id="voucherBody"></div>
+  </div>
+</div>
+
+<div class="modal-layer hidden" id="historyModal">
+  <div class="modal history-modal" role="dialog" aria-modal="true" aria-label="历史存档">
+    <div class="modal-head">
+      <div>
+        <h3>历史存档</h3>
+        <p>每次入账、发票识别或预算保存后自动存档，可回退到任意一次操作后的数据集，也可勾选删除无用存档</p>
+      </div>
+      <button class="icon-btn light" data-close="historyModal" aria-label="关闭">✕</button>
+    </div>
+    <div class="history-body" id="historyBody"></div>
+  </div>
+</div>
+
+<div class="toasts" id="toasts"></div>
+
+<script src="vendor/pdf.min.js"></script>
+<script>if (window.pdfjsLib) window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'vendor/pdf.worker.min.js';</script>
+<script src="app.js?v=16"></script>
+</body>
+</html>

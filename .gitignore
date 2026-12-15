@@ -1,0 +1,15 @@
+.DS_Store
+Thumbs.db
+node_modules/
+.vscode/
+*.log
+__pycache__/
+*.pyc
+_site/
+
+# 本地密钥与口令：绝不提交
+deepseek_key.txt
+token.txt
+.env
+.env.*
+*.pem

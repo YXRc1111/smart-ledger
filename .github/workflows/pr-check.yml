@@ -1,0 +1,40 @@
+name: PR check
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check JavaScript syntax
+        run: node --check app.js
+      - name: Check Python syntax
+        run: python3 -m py_compile ocr_server.py mcp-finance/server.py
+      - name: MCP smoke test
+        run: python3 mcp-finance/smoke_test.py
+      - name: Check required site files
+        run: |
+          test -s index.html
+          test -s styles.css
+          test -s app.js
+          test -s vendor/jsqr.js
+      - name: Reject committed secrets
+        run: |
+          if git ls-files | grep -qiE '(^|/)(deepseek_key\.txt|token\.txt|\.env(\..*)?)$'; then
+            echo "密钥/口令文件不应提交到仓库"
+            exit 1
+          fi
+          if git grep -nE 'sk-[A-Za-z0-9]{20,}|ghp_[A-Za-z0-9]{20,}' -- . ':!vendor'; then
+            echo "检测到疑似密钥字符串"
+            exit 1
+          fi
