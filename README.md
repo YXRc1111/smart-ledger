@@ -7,7 +7,8 @@
 ## 线上地址
 
 - Qoder Sites（主站）：https://smart-ledger-2rk1yepgirx.qoder.zone/
-- GitHub Pages（团队自动部署入口）：`https://<owner>.github.io/smart-ledger/`（接入 GitHub 并开启 Pages 后生效）
+- GitHub Pages（团队自动部署入口）：https://yxrc1111.github.io/smart-ledger/
+- GitHub 仓库：https://github.com/YXRc1111/smart-ledger
 
 ## 功能一览
 

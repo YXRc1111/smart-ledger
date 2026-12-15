@@ -33,7 +33,7 @@
 ## 日常流程（任意系统 / 任意模型通用）
 
 ```sh
-git clone https://github.com/<owner>/smart-ledger.git
+git clone https://github.com/YXRc1111/smart-ledger.git
 cd smart-ledger
 git checkout -b feat/your-change
 # 用你习惯的编辑器或 AI 工具修改；模型请先读 AGENTS.md
